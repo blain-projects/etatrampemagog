@@ -39,6 +39,13 @@ Amène ton commit dans ce checkout :
    sont pas les tiens, **arrête et demande**.
 3. Si tu travailles dans un worktree : commit dans le worktree, puis
    `git -C <checkout> merge --ff-only <ta-branche>` (main reste linéaire, pas de PR).
+4. **Pousse sur `origin/main`** : `git -C <checkout> push origin HEAD:main`, en
+   fast-forward seulement, jamais `--force`. Un commit resté seulement dans le checkout
+   de prod sépare `main` de la prod : le prochain push d'un autre agent ne se déploie
+   plus (bulle-autodeploy saute le site) et ton travail n'existe nulle part ailleurs.
+   Push refusé (`origin` a avancé, conflit, accès) : **arrête-toi et signale-le** avec
+   le message exact. Pas de rebase ni de reset du checkout de prod pour forcer le
+   passage.
 
 ## 3) Rebuild + recréer les conteneurs
 
@@ -105,6 +112,7 @@ sur un changement que personne ne peut voir.
 
 - [ ] Tests verts
 - [ ] Commit sur `main` du checkout de prod
+- [ ] Poussé sur `origin/main` (fast-forward, sans `--force`) : `git -C <checkout> status -sb` ne dit pas `ahead`
 - [ ] `docker compose up -d --build` réussi
 - [ ] Conteneurs `Up`/`healthy`, logs propres, recréés après le commit
 - [ ] Changement constaté live

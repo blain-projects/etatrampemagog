@@ -12,9 +12,11 @@ This directory centralizes technical context and working rules for AI agents bui
 
 ### Spec-Driven Development (session start — MANDATORY)
 - `.specify/constitution.md`: project governing principles — agents VALIDATE, not just read.
+- `scripts/validate-deploy-ready.sh`: automated network/build pre-deployment checks.
+
+### Spec templates
 - `.specify/templates/spec-template.md`: feature specification blueprint.
 - `.specify/templates/checklist-template.md`: per-feature validation checklist.
-- `scripts/validate-deploy-ready.sh`: automated network/build pre-deployment checks.
 
 ### Methodology (use these actively)
 - `domain-language.md`: shared project glossary (CONTEXT.md) — eliminates agent reinventing terms every session.
@@ -27,7 +29,7 @@ This directory centralizes technical context and working rules for AI agents bui
 - `blain-ui-governance.md`: réflexe UI proactif — détecter qu'une modif visuelle touche un primitif `@blain-projects/ui` (composant importé, classe `bui-*`, token `--bui-*`), la corriger DANS le package (jamais en local), puis bump SemVer + CHANGELOG + publish + propagation `npm update` aux consommateurs `^1.x` + redeploy + validation `vite build` réel.
 - `onboarding.md`: project onboarding flow — gated by the `ONBOARDING.md` sentinel at the repo root. Plan → Questions → Fill → `scripts/finalize-onboarding.sh` (which deletes the sentinel). Mandatory first-run for any fresh project.
 - `project-context.md`: project context and core conventions (+ `project-context.local.md` for this project, if present).
-- `development-workflow.md`: recommended implementation workflow.
+- `development-workflow.md`: what to read and check while changing code.
 - `skill-authoring-ide-agnostic.md`: skill-authoring standard + targeted `.cursor/.agent` rule strategy.
 
 ### Technical reference

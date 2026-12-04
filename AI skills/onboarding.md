@@ -248,8 +248,7 @@ Confirm to the user:
 ## Phase 7 — Resume the user's request
 
 The original user request was captured in Phase 0. Restate it verbatim
-and execute it using the normal workflow (plan, TDD vertical slices,
-verify).
+and execute it using `development-workflow.md` and the rules in `AGENTS.md`.
 
 ---
 
