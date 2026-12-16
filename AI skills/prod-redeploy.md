@@ -86,7 +86,7 @@ cd <checkout> && export APP_COMMIT=$(git rev-parse --short HEAD) APP_COMMIT_DATE
 - `docker inspect -f '{{.Created}}' <app>-front` → conteneur recréé après ton commit.
 - Le changement est servi :
   - frontend : `docker exec <app>-front grep -rl "<texte ajouté>" /usr/share/nginx/html`
-  - version : `docker exec <app>-front grep -rlF "$(node scripts/app-version.mjs)" /usr/share/nginx/html/assets` → au moins un fichier (sinon le footer montre `0.0.0`)
+  - version : `docker exec <app>-front grep -rlwF "$(node scripts/app-version.mjs)" /usr/share/nginx/html/assets` → au moins un fichier (sinon le footer montre `0.0.0`)
   - backend : `docker exec <app>-back python -c "import urllib.request as u; print(u.urlopen('http://127.0.0.1:5000/api/health').read())"`
   - de l'extérieur, `google-auth` redirige vers Google : vérifie depuis le conteneur, ou
     dans le navigateur (375px + desktop pour toute modif UI, `30-blain-ui`).

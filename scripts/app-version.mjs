@@ -18,7 +18,8 @@
 //   - Majeure : `type!:`, `BREAKING CHANGE`, ou SHA listé dans app-version.json.
 //     Mineure : `feat`. Correctif : tout autre changement livré (fix, perf,
 //     refactor, style, build, bulle…). Aucune : docs, tests, CI,
-//     chore(catalogue|kit|release|version), montées de version seules.
+//     chore(catalogue|kit|release|version), montées de version seules, et un
+//     commit sans type qui ne touche que de la documentation (.md hors src/ et public/).
 //   - Remises à zéro SemVer : une mineure remet le correctif à 0, une majeure les deux.
 //   - Départ : l'ancre d'app-version.json (version recalculée le jour de
 //     l'ancrage) ; sans ancre, 1.0.0 au premier commit propre du projet.
@@ -45,9 +46,17 @@ const overrides = opt('--overrides') ? JSON.parse(readFileSync(opt('--overrides'
 
 const git = (...a) => execFileSync('git', ['-C', repo, ...a], { encoding: 'utf8', maxBuffer: 64 << 20 }).trim()
 
-const root = git('rev-parse', '--show-toplevel')
-const cfgPath = join(root, 'app-version.json')
-const cfg = existsSync(cfgPath) ? JSON.parse(readFileSync(cfgPath, 'utf8')) : {}
+// app-version.json : celui du dossier de travail pour HEAD (une ancre pas encore
+// commitée compte), celui du commit demandé avec --ref.
+function readCfg() {
+  if (!args.includes('--ref')) {
+    const cfgPath = join(git('rev-parse', '--show-toplevel'), 'app-version.json')
+    return existsSync(cfgPath) ? JSON.parse(readFileSync(cfgPath, 'utf8')) : {}
+  }
+  try { return JSON.parse(execFileSync('git', ['-C', repo, 'show', `${ref}:app-version.json`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })) }
+  catch { return {} }
+}
+const cfg = readCfg()
 if (opt('--since')) cfg.since = opt('--since')
 const majors = (cfg.majors || []).map((m) => m.sha)
 const isMajorSha = (sha) => majors.some((k) => sha.startsWith(k))
@@ -93,9 +102,19 @@ function classify(c) {
     if (type === 'chore' && NONE_SCOPES.has(scope)) return ['none', `chore(${scope})`, true]
     if (type === 'feat' || type === 'feature') return ['minor', 'feat', true]
     if (PATCH_TYPES.has(type)) return ['patch', type, true]
+    if (docsOnly(c.sha)) return ['none', `${type}: (préfixe maison), documentation seule`, false]
     return ['patch', `${type}: (préfixe maison)`, false]
   }
+  if (docsOnly(c.sha)) return ['none', 'sujet libre, documentation seule', false]
   return ['patch', 'sujet libre', false]
+}
+
+// Un commit sans type qui ne touche que de la documentation ne livre rien :
+// .md/.mdc/.markdown/.rst hors src/ et public/ (contenu affiché par l'app), ou docs/.
+// Le type d'un commit typé fait foi : seul un sujet sans type passe par ce test.
+const DOC = /^docs\/|^(?!(.*\/)?(src|public)\/).*\.(md|mdc|markdown|rst)$/i
+function docsOnly(sha) {
+  return git('diff-tree', '--no-commit-id', '--name-only', '-r', '--root', sha).split('\n').filter(Boolean).every((f) => DOC.test(f))
 }
 
 // Fusions : une PR ou une branche de travail = une livraison ; une synchro de
