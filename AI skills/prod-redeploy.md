@@ -51,9 +51,15 @@ Amène ton commit dans ce checkout :
 
 ```bash
 cd <checkout> && ./scripts/check-build-secrets.sh        # garde du token npm, doit passer
-cd <checkout> && docker compose up -d --build            # toute l'app
-cd <checkout> && docker compose up -d --build frontend   # un seul service
+cd <checkout> && export APP_COMMIT=$(git rev-parse --short HEAD) APP_COMMIT_DATE=$(git log -1 --format=%cs) APP_VERSION=$(node scripts/app-version.mjs) \
+  && docker compose up -d --build                        # toute l'app ; ajoute `frontend` pour un seul service
 ```
+
+- `APP_COMMIT`, `APP_COMMIT_DATE` et `APP_VERSION` sont les données du footer : le build
+  Docker n'a pas de `.git`, il ne les connaît que par l'environnement. Sans elles, le footer
+  en ligne montre `0.0.0` et aucun commit. La version se calcule depuis `main`, personne ne
+  l'écrit (bloc `AGENTS.md`, « Version de l'app »). `~/web_projects/deploy.sh` et
+  `bulle-deploy` les posent d'eux-mêmes.
 
 - Le build se fait **avant** l'arrêt de l'ancien conteneur : si le build échoue, la
   version précédente reste en ligne.
@@ -80,6 +86,7 @@ cd <checkout> && docker compose up -d --build frontend   # un seul service
 - `docker inspect -f '{{.Created}}' <app>-front` → conteneur recréé après ton commit.
 - Le changement est servi :
   - frontend : `docker exec <app>-front grep -rl "<texte ajouté>" /usr/share/nginx/html`
+  - version : `docker exec <app>-front grep -rlF "$(node scripts/app-version.mjs)" /usr/share/nginx/html/assets` → au moins un fichier (sinon le footer montre `0.0.0`)
   - backend : `docker exec <app>-back python -c "import urllib.request as u; print(u.urlopen('http://127.0.0.1:5000/api/health').read())"`
   - de l'extérieur, `google-auth` redirige vers Google : vérifie depuis le conteneur, ou
     dans le navigateur (375px + desktop pour toute modif UI, `30-blain-ui`).
